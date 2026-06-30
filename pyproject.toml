@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dummygen"
+version = "0.1.0"
+description = "Immersive dummy image generator — client-worthy abstract placeholder images."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["Pillow>=9.0,<11", "numpy>=1.21,<2", "typer>=0.9"]
+
+[project.scripts]
+dummygen = "dummygen.cli:app"
+
+[tool.setuptools]
+packages = ["dummygen", "dummygen.renderers"]
