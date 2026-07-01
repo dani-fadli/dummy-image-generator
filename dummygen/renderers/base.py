@@ -10,5 +10,12 @@ class Renderer(ABC):
     name: str = "base"
 
     @abstractmethod
-    def render(self, width: int, height: int, rng: random.Random) -> Image.Image:
+    def render(
+        self,
+        width: int,
+        height: int,
+        rng: random.Random,
+        base_color: tuple[int, int, int] | None = None,
+        tone: str | None = None,
+    ) -> Image.Image:
         ...
