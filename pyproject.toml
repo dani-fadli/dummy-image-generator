@@ -10,6 +10,13 @@ readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["Pillow>=9.0,<11", "numpy>=1.21,<2", "typer>=0.9"]
 
+[project.optional-dependencies]
+web = [
+    "fastapi>=0.110,<1",
+    "uvicorn[standard]>=0.27,<1",
+    "gunicorn>=21.2,<23",
+]
+
 [project.scripts]
 dummygen = "dummygen.cli:app"
 

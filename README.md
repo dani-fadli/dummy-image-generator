@@ -49,6 +49,9 @@ dummygen
 # 4K ultrawide WEBP, frosted-glass style
 dummygen --size 4k --aspect 21:9 --format webp --style glass
 
+# Blue-themed focal composition, watermarked, kept under 200 KB
+dummygen --style focal --base-color "#1e88e5" --watermark "© ACME" --max-size 200kb -f jpg
+
 # Five square JPEGs with dimension labels, fully reproducible
 dummygen -s 1080x1080 -f jpg -n 5 --seed 42 --label
 ```
@@ -63,8 +66,8 @@ That's it. Your images land in `./output` (or wherever `--output` points).
 | `blobs` | Soft, blurred organic color blobs |
 | `lowpoly` | Triangulated low-poly color fields |
 | `waves` | Layered flowing wave bands |
-| `glass` | Frosted-glass / glassmorphism panels |
-| `focal` | Soft focal light with depth |
+| `glass` | Frosted-glass / glassmorphism panels (mixed rounded rectangles & perfect circles) |
+| `focal` | Soft focal light with a 3D subject (sphere, cube, ring, cylinder, cone, pyramid, capsule) |
 
 Pass `--style random` (the default) to mix them up.
 
@@ -78,6 +81,9 @@ Pass `--style random` (the default) to mix them up.
 | Format | `--format`, `-f` | `png` | `png jpg jpeg webp bmp tiff` |
 | Output path | `--output`, `-o` | `./output` | Directory; created if missing |
 | Style | `--style` | `random` | `gradient blobs lowpoly waves glass focal` or `random` |
+| Base color | `--base-color`, `-c` | none | Theme/anchor color: a name (`blue`), hex (`#1e88e5` or `#f0a`), or `r,g,b`. Run `dummygen --list-colors` to see all names |
+| Watermark | `--watermark`, `-w` | none | Tile a faint diagonal text watermark across the image |
+| Max file size | `--max-size` | none | Best-effort target byte budget, e.g. `512kb`, `5mb` (JPEG/WEBP tune quality; others downscale) |
 | Count | `--count`, `-n` | `1` | How many images to generate |
 | Seed | `--seed` | none | Reproducible output |
 | Label | `--label` | off | Overlay the `WxH` dimensions |
@@ -105,7 +111,6 @@ DPI is metadata telling a printer how to map pixels to inches; it does **not** a
 
 - Web UI (the render core is already UI-agnostic)
 - More styles and finer aesthetic tuning
-- Optional text/logo watermarking
 - Batch manifests (generate a whole set from a config file)
 
 Contributions and ideas welcome — open an issue or PR.

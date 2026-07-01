@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+dummygen.egg-info
+output
+assets
+.DS_Store
+Dockerfile
+.dockerignore

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from .base import Renderer
-from ..palettes import pick_palette
+from ..palettes import pick_palette, primary_bias_for, weighted_choice
 
 
 def linear_gradient_array(width: int, height: int, colors, angle: float) -> np.ndarray:
@@ -37,13 +37,15 @@ def mesh_gradient_array(
     height: int,
     colors,
     rng: random.Random,
+    primary_bias: float = 0.0,
 ) -> np.ndarray:
     """Smooth multi-point mesh gradient (the modern 'SaaS hero' look).
 
     Scatters colored control points across the canvas and blends them with
     inverse-distance weighting on a downscaled grid, then upsamples. This gives
     organic, multi-directional color flow rather than a flat straight blend.
-    Returns (H, W, 3) uint8 array.
+    When ``primary_bias`` > 0 the control points lean toward ``colors[0]`` so the
+    primary color visibly dominates the field. Returns (H, W, 3) uint8 array.
     """
     # Work on a small grid for speed, then upscale smoothly.
     scale = max(1, int(max(width, height) / 256))
@@ -58,9 +60,9 @@ def mesh_gradient_array(
     for _ in range(n_interior):
         pts.append((rng.uniform(0.15, 0.85), rng.uniform(0.15, 0.85)))
 
-    palette = np.array(colors, dtype=np.float32)
+    palette = [tuple(c) for c in colors]
     pt_colors = np.array(
-        [palette[rng.randrange(len(palette))] for _ in pts], dtype=np.float32
+        [weighted_choice(rng, palette, primary_bias) for _ in pts], dtype=np.float32
     )
 
     gx = np.linspace(0.0, 1.0, gw, dtype=np.float32)
@@ -95,8 +97,16 @@ def mesh_gradient_array(
 class GradientRenderer(Renderer):
     name = "gradient"
 
-    def render(self, width: int, height: int, rng: random.Random) -> Image.Image:
+    def render(
+        self,
+        width: int,
+        height: int,
+        rng: random.Random,
+        base_color: tuple[int, int, int] | None = None,
+        tone: str | None = None,
+    ) -> Image.Image:
         # Richer palettes (4 colors) give the mesh more to work with.
-        colors = pick_palette(rng, n=4)
-        arr = mesh_gradient_array(width, height, colors, rng)
+        colors = pick_palette(rng, n=4, base=base_color, tone=tone)
+        bias = primary_bias_for(base_color, tone)
+        arr = mesh_gradient_array(width, height, colors, rng, primary_bias=bias)
         return Image.fromarray(arr, "RGB")
